@@ -1,66 +1,55 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+
+import { useState } from "react";
+import TodoForm from "../components/TodoForm";
+import TodoList from "../components/TodoList";
+import TodoFilter from "../components/TodoFilter";
+import TodoStats from "../components/TodoStats";
 
 export default function Home() {
+  const [todos, setTodos] = useState([]);
+  const [filter, setFilter] = useState("all");
+
+  function handleAddTodo(text) {
+    const newTodo = {
+      id: Date.now(),
+      text: text,
+      completed: false,
+    };
+
+    
+    setTodos([...todos, newTodo]);
+    console.log("Added item: ", newTodo);
+  }
+
+  function handleToggleTodo(id) {
+  setTodos(
+    todos.map((todo) => {
+      if (todo.id === id) {
+        return { ...todo, completed: !todo.completed };
+      }
+      return todo;
+    }),
+  );
+}
+
+function handleDeleteTodo(id) {
+  setTodos(todos.filter((todo) => todo.id !== id));
+}
+
+const filteredTodos = todos.filter((todo) => {
+  if (filter === "active") return !todo.completed;
+  if (filter === "completed") return todo.completed;
+  return true; // "all"
+});
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.js file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main className="todo-app">
+      <h1>Todo App</h1>
+      <TodoForm onAddTodo={handleAddTodo} />
+      <TodoFilter filter={filter} onFilterChange={setFilter} />
+      <TodoList todos={filteredTodos} onToggle={handleToggleTodo} onDelete={handleDeleteTodo} />
+      <TodoStats todos={todos} />
+    </main>
   );
 }
